@@ -1,0 +1,5 @@
+# Video mentah praktik (bagikan lewat Google Drive, bukan di-commit)
+*.mp4
+
+# Model YOLO (diunduh otomatis oleh Ultralytics)
+yolov8n.pt

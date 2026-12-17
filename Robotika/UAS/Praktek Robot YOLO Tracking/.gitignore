@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Output runtime
+logs/
+snapshots/
+
+# Model weights (diunduh otomatis oleh Ultralytics)
+*.pt

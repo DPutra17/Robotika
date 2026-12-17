@@ -1,0 +1,7 @@
+# Dependency utama
+ultralytics>=8.2.0
+opencv-python>=4.8.0
+lapx>=0.5.12
+
+# Opsional: hanya diperlukan jika memakai --serial-port
+pyserial>=3.5
