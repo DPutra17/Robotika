@@ -9,3 +9,5 @@ snapshots/
 
 # Model weights (diunduh otomatis oleh Ultralytics)
 *.pt
+
+RENCANA_IMPLEMENTASI.md

@@ -1,0 +1,8 @@
+﻿timestamp,frame,event,track_id,class_id,class_name,label,confidence,direction,x1,y1,x2,y2,active_total,unique_total,class_active,class_unique
+2026-12-10 11:08:00.356,3,new_object,1,0,person,manusia,0.8798,,40.2,172.5,192.5,403.0,5,5,4,4
+2026-12-10 11:08:00.356,3,new_object,2,0,person,manusia,0.8760,,177.1,179.9,271.9,380.5,5,5,4,4
+2026-12-10 11:08:00.356,3,new_object,3,0,person,manusia,0.8757,,530.2,172.3,639.6,388.5,5,5,4,4
+2026-12-10 11:08:00.356,3,new_object,4,5,bus,bus,0.8509,,16.0,100.0,637.6,332.3,5,5,1,1
+2026-12-10 11:08:00.356,3,new_object,5,0,person,manusia,0.5753,,0.0,245.9,59.9,387.5,5,5,4,4
+2026-12-10 11:08:01.134,10,summary,,,bus,bus,,,,,,,5,5,1,1
+2026-12-10 11:08:01.134,10,summary,,,person,manusia,,,,,,,5,5,4,4

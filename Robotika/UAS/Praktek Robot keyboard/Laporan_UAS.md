@@ -1,4 +1,4 @@
-# Laporan UAS Praktikum Robotika — Kendali Robot Bela Negara BNU 4.0 Generasi II dengan Keyboard dan YOLOv8
+# Laporan UAS Praktikum Robotika — Kendali Robot Bela Negara BNU 4.0 Generasi II dengan Keyboard
 
 | Nama / NIM | Effandy Perwira Dwi Putra / 23081010308 |
 |---|---|
@@ -6,33 +6,29 @@
 | Mata kuliah | Robotika |
 | Tanggal praktik | 26 November 2026 |
 | Perangkat | Robot Bela Negara BNU 4.0 Generasi II (ESP32 + driver motor + 2 motor DC) |
-| Kode program | `Praktek Robot keyboard/robot_keyboard.py`, `Praktek Robot YOLO/robot_yolo.py`, `Robot/Robot.ino` |
+| Kode program | `robot_keyboard.py`, `Robot/Robot.ino` |
+
 
 ## 1. Tujuan
 
 1. Mengendalikan gerak robot Bela Negara BNU 4.0 Generasi II dari laptop melalui komunikasi serial menggunakan Python.
 2. Memetakan perintah keyboard ke arah gerak robot (maju, mundur, belok kiri, belok kanan, berhenti).
-3. Mengimplementasikan deteksi objek YOLOv8 pada kamera robot dan memakai hasil deteksi untuk menghentikan robot.
-4. Menganalisis perilaku sistem, keterbatasan, dan potensi perbaikan dari kedua metode kendali.
+3. Menganalisis perilaku sistem kendali keyboard, keterbatasan firmware, dan potensi perbaikannya.
 
 ## 2. Dasar Teori (ringkas)
 
-- **Robot Bela Negara BNU 4.0 Generasi II** — robot edukasi yang tersusun dari papan akrilik, dua motor DC sebagai penggerak roda, driver motor H-bridge, mikrokontroler ESP32, dan laptop yang diletakkan di atas robot. Pada artikel referensi, driver yang dipakai adalah L298N, tinggi laptop 24 cm, papan akrilik komponen 12,71 cm, serta kamera webcam 4 MegaPixel (Rasjid dkk., 2024). Laptop berfungsi sebagai pengolah citra sekaligus pengirim perintah ke ESP32.
+- **Robot Bela Negara BNU 4.0 Generasi II** — robot edukasi yang tersusun dari papan akrilik, dua motor DC sebagai penggerak roda, driver motor H-bridge, mikrokontroler ESP32, dan laptop yang diletakkan di atas robot. Pada artikel referensi, driver yang dipakai adalah L298N, tinggi laptop 24 cm, papan akrilik komponen 12,71 cm (Rasjid dkk., 2024). Pada praktik ini laptop berfungsi sebagai pengirim perintah ke ESP32 melalui kabel USB.
 - **Komunikasi serial (UART)** — UART mengirim data bit demi bit secara asinkron, sehingga kedua sisi harus memakai baud rate yang sama. Praktik ini memakai 115200 baud, format 8N1. Di sisi laptop, port serial dibuka dengan PySerial; di sisi robot, ESP32 membaca byte dengan `Serial.read()`.
 - **Protokol perintah satu byte** — Python mengirim karakter ASCII `'0'`–`'4'` (satu byte, tanpa newline). Firmware membandingkan byte tersebut dengan `'0'`–`'5'` dan menggerakkan motor sesuai tabel perintah. Protokol ini sederhana dan hemat, tetapi tidak memiliki nomor urut, checksum, atau balasan (ACK).
 - **PWM dan driver H-bridge** — kecepatan motor diatur duty cycle PWM; arah putar diatur kombinasi pin IN1/IN2 pada driver. ESP32 membangkitkan PWM lewat peripheral LEDC dengan frekuensi 30 kHz, resolusi 8 bit (duty 0–255), dan duty tetap 215 (≈84,3%). Karena kedua pin enable berada pada channel LEDC yang sama, kedua motor selalu menerima duty yang sama.
-- **YOLOv8** — algoritma deteksi objek berbasis CNN yang memproses gambar sekali jalan (*single-stage detector*) dan menghasilkan *bounding box*, kelas, serta skor keyakinan (*confidence*). Praktik ini memakai model `yolov8n.pt` (versi nano) yang sudah dilatih pada dataset COCO (80 kelas umum), bukan model yang dilatih khusus seperti pada artikel referensi.
-- **Ambang keyakinan** — pada `robot_yolo.py`, deteksi dengan confidence > 0,70 dianggap valid dan robot dihentikan; deteksi dengan confidence ≤ 0,70 diabaikan dan robot diperintahkan maju.
-- **OpenCV** — dipakai untuk membuka kamera (`cv2.VideoCapture`), menggambar *bounding box* dan nama kelas, serta menampilkan jendela `Webcam`.
+- **PySerial** — library Python untuk membuka port serial (`serial.Serial`), mengirim byte (`write`), dan menutup port (`close`).
 
 Referensi:
 
 1. Rasjid, A. A., Rahmat, B., & Sihananto, A. N. (2024). Implementasi YOLOv8 Pada Robot Deteksi Objek. *Journal of Technology and System Information*, 1(3), 1–9. https://doi.org/10.47134/jtsi.v1i3.2969
-2. Ultralytics. *YOLOv8 Documentation*. https://docs.ultralytics.com
-3. pySerial Documentation. https://pyserial.readthedocs.io
-4. OpenCV Documentation. https://docs.opencv.org
-5. Espressif Systems. *ESP32 Series Datasheet*. https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf
-6. Espressif. *Arduino-ESP32 LEDC (PWM) API*. https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html
+2. pySerial Documentation. https://pyserial.readthedocs.io
+3. Espressif Systems. *ESP32 Series Datasheet*. https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf
+4. Espressif. *Arduino-ESP32 LEDC (PWM) API*. https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html
 
 ## 3. Alat dan Bahan
 
@@ -41,37 +37,22 @@ Referensi:
 | 1 | Robot Bela Negara BNU 4.0 Generasi II | ESP32, driver motor, 2 motor DC, roda, papan akrilik |
 | 2 | Laptop | Windows, Python 3.14 (terlihat pada terminal saat praktik) |
 | 3 | Kabel USB | Penghubung laptop–ESP32 (sekaligus port COM) |
-| 4 | Webcam | Kamera untuk praktik YOLO (terpasang/menghadap depan robot) |
-| 5 | Arduino IDE | Untuk mengunggah `Robot.ino` ke ESP32 |
-| 6 | Library Python | `pyserial`, `opencv-python`, `ultralytics`, `keyboard` |
+| 4 | Arduino IDE | Untuk mengunggah `Robot.ino` ke ESP32 |
+| 5 | Library Python | `pyserial` (library `keyboard` tidak lagi diperlukan pada versi akhir skrip) |
 
 ## 4. Arsitektur Sistem
 
 ```
-PRAKTEK 1 — KENDALI KEYBOARD
-
-  Keyboard --> robot_keyboard.py --(USB serial, 115200 8N1)--> ESP32
-                                                                 |
-                                                    GPIO 22/23/21 + 17/18/16
-                                                                 |
-                                                           driver motor
-                                                                 |
-                                                     motor kiri & kanan
-
-
-PRAKTEK 2 — KENDALI YOLO
-
-  Webcam --> OpenCV --> YOLOv8n --> confidence > 0,70 ?
-                                           | ya            | tidak
-                                           v               v
-                                      kirim '0'       kirim '1'
-                                           |               |
-                                           +-----> ESP32 <-+
-                                                     |
-                                              driver motor
+Keyboard --> robot_keyboard.py --(USB serial, 115200 8N1)--> ESP32
+                                                               |
+                                                  GPIO 22/23/21 + 17/18/16
+                                                               |
+                                                         driver motor
+                                                               |
+                                                   motor kiri & kanan
 ```
 
-Pada kedua praktik, laptop menjadi pengendali utama. Praktik 1 memakai manusia sebagai pengambil keputusan (memilih perintah lewat keyboard), sedangkan Praktik 2 memakai hasil inferensi YOLO sebagai pengambil keputusan.
+Laptop menjadi pengendali utama dan manusia menjadi pengambil keputusan melalui tombol keyboard. Skrip membaca `input()`, mengirim satu byte ASCII ke ESP32, dan firmware langsung mengatur pin motor.
 
 ## 5. Konfigurasi Perangkat Keras dan Firmware
 
@@ -104,49 +85,33 @@ Catatan penting: pada perintah `'2'`, `'3'`, dan `'5'`, `delay(200)` hanya menah
 
 ## 6. Prosedur
 
-### 6.1 Persiapan
-
 1. Hubungkan robot ke laptop dengan kabel USB.
 2. Buka `Robot/Robot.ino` di Arduino IDE, pilih board ESP32 dan port yang sesuai, lalu unggah.
 3. Tutup Serial Monitor Arduino IDE agar port COM tidak dipakai dua program.
 4. Pastikan library Python terpasang:
    ```bash
-   pip install pyserial opencv-python ultralytics keyboard
+   pip install pyserial
    ```
-5. Sesuaikan nilai `port` pada skrip dengan port COM yang muncul di Device Manager (praktik ini memakai `COM3` untuk keyboard dan `COM11` untuk YOLO).
-
-### 6.2 Praktik 1 — Kendali keyboard
-
-1. Jalankan `python robot_keyboard.py`.
-2. Pastikan muncul pesan `Terhubung ke COM3 pada 115200 baudrate.`
-3. Kirim perintah `1`, `2`, `3`, `4`, dan `0`; amati gerak robot.
-4. Tekan `q` untuk keluar.
-5. Rekam video praktik dan catat urutan perintah yang diuji.
-
-### 6.3 Praktik 2 — Kendali YOLO
-
-1. Letakkan robot di area pengujian dan arahkan kamera ke depan.
-2. Jalankan `python robot_yolo.py`.
-3. Tunggu model `yolov8n.pt` termuat (file akan diunduh otomatis bila belum ada).
-4. Arahkan objek (mis. orang, kursi, botol) ke kamera dan amati *bounding box*, nama kelas, serta respons robot.
-5. Tekan `q` pada jendela `Webcam` untuk berhenti; program mengirim `'0'` sebelum keluar.
-6. Rekam video praktik dan catat objek yang terdeteksi beserta respons robot.
+5. Sesuaikan nilai `port` pada `robot_keyboard.py` dengan port COM yang muncul di Device Manager (praktik ini memakai `COM3`).
+6. Jalankan `python robot_keyboard.py`.
+7. Pastikan muncul pesan `Terhubung ke COM3 pada 115200 baudrate.`
+8. Kirim perintah `1`, `2`, `3`, `4`, dan `0`; amati gerak robot.
+9. Tekan `q` untuk keluar.
+10. Rekam video praktik dan catat urutan perintah yang diuji.
 
 ## 7. Hasil Percobaan
 
-### 7.1 Kendali keyboard
+Koneksi serial berhasil setelah Serial Monitor Arduino IDE ditutup. Terminal menampilkan pesan koneksi dan urutan perintah yang dikirim (Gambar 7.1–7.3).
 
-Koneksi serial berhasil setelah Serial Monitor Arduino IDE ditutup. Terminal menampilkan pesan koneksi dan urutan perintah yang dikirim (Gambar 7.1 dan 7.2).
-
-![Robot BNU dan laptop saat praktik](laporan/gambar/01_robot_bnu.jpg)
+![Robot BNU dan laptop saat praktik](../laporan/gambar/01_robot_bnu.jpg)
 
 *Gambar 7.1 — Robot Bela Negara BNU 4.0 Generasi II yang terhubung ke laptop saat praktik.*
 
-![Koneksi serial dan perintah awal](laporan/gambar/02_koneksi_serial.png)
+![Koneksi serial dan perintah awal](../laporan/gambar/02_koneksi_serial.png)
 
 *Gambar 7.2 — Terminal menunjukkan koneksi `COM3` pada 115200 baud dan perintah `1` (maju) serta `0` (stop).*
 
-![Urutan perintah 1-0-1-2-3-4](laporan/gambar/03_uji_perintah.png)
+![Urutan perintah 1-0-1-2-3-4](../laporan/gambar/03_uji_perintah.png)
 
 *Gambar 7.3 — Urutan pengujian `1 → 0 → 1 → 2 → 3 → 4` beserta balasan program.*
 
@@ -164,42 +129,6 @@ Hasil pengujian gerak:
 
 Seluruh perintah menghasilkan respons yang sesuai dengan logika firmware. Tidak ada perintah yang gagal terkirim setelah koneksi berhasil. Perbedaan utama antar perintah terletak pada kombinasi arah putar kedua motor, bukan pada kecepatan, karena duty PWM selalu 215.
 
-### 7.2 Kendali YOLO
-
-Program berhasil memuat model dan membuka kamera. Setiap frame diproses oleh YOLOv8n; untuk setiap objek yang terdeteksi, program menggambar kotak dan nama kelas, lalu mengambil keputusan berdasarkan nilai confidence.
-
-Mekanisme keputusan yang dijalankan kode:
-
-| Kondisi | Perintah serial | Perilaku robot yang dirancang |
-|---|---|---|
-| Ada objek dengan confidence > 0,70 | `'0'` | Robot berhenti |
-| Ada objek dengan confidence ≤ 0,70 | `'1'` | Robot maju |
-| Tidak ada objek terdeteksi | Tidak ada byte dikirim | Robot melanjutkan perintah terakhir |
-| Objek lebih dari satu dalam satu frame | Beberapa byte dikirim | Perintah objek terakhir yang diproses yang berlaku |
-
-Tabel pengujian per objek (diisi dari pengamatan langsung/video):
-
-| No | Objek | Confidence | Perkiraan jarak | Respons robot | Sesuai harapan? |
-|---|---|---|---|---|---|
-| 1 | [ISI: mis. orang] | [ISI] | [ISI] | [ISI: berhenti/maju] | [ISI] |
-| 2 | [ISI: mis. kursi] | [ISI] | [ISI] | [ISI] | [ISI] |
-| 3 | [ISI: mis. botol] | [ISI] | [ISI] | [ISI] | [ISI] |
-| 4 | [ISI] | [ISI] | [ISI] | [ISI] | [ISI] |
-| 5 | [ISI] | [ISI] | [ISI] | [ISI] | [ISI] |
-
-> **Catatan pengambilan data:** nilai confidence dihitung di dalam kode (`confidence = math.ceil((box.conf[0] * 100)) / 100`), tetapi **tidak dicetak** ke jendela maupun terminal. Agar tabel di atas dapat diisi dengan angka, tambahkan pencetakan nilai confidence atau tampilkan di gambar:
->
-> ```python
-> cv2.putText(img, f"{classNames[cls]} {confidence:.2f}", (x1, y1 - 10),
->             cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 0, 0), 2)
-> ```
->
-> Tanpa perubahan tersebut, pengamatan hanya bisa dilakukan secara kualitatif (robot berhenti atau tetap maju).
-
-![Hasil deteksi YOLO](laporan/gambar/04_yolo_deteksi.png)
-
-*Gambar 7.4 — [ISI: tambahkan screenshot jendela `Webcam` yang menampilkan bounding box dan nama objek.]*
-
 ## 8. Analisis
 
 1. **Apakah komunikasi serial berjalan sesuai rancangan?** Ya. Setelah port yang benar dipilih dan Serial Monitor ditutup, pengiriman satu byte dari Python langsung direspons oleh firmware. Pesan balasan firmware (`Robot Maju !!!`, dan seterusnya) tidak dibaca oleh Python, sehingga komunikasi bersifat satu arah untuk perintah. Untuk pemantauan, balasan tersebut dapat dibaca dengan `ser.readline()` dan ditampilkan di terminal.
@@ -210,41 +139,27 @@ Tabel pengujian per objek (diisi dari pengamatan langsung/video):
 
 4. **Apa kelebihan dan kekurangan kendali keyboard?** Kelebihannya sederhana, responsif, dan mudah diuji karena setiap perintah langsung terlihat efeknya. Kekurangannya, manusia harus terus mengawasi dan menekan tombol; program berhenti pada `input()` sehingga tidak ada pemrosesan lain selama menunggu. Selain itu, `finally` hanya menutup port serial tanpa mengirim `'0'`. Jika program ditutup paksa atau kabel USB tercabut, firmware akan mempertahankan perintah terakhir dan robot dapat terus bergerak. Perbaikan yang disarankan: kirim `'0'` di blok `finally`, tangani `KeyboardInterrupt`, dan tambahkan *watchdog* di firmware (mis. berhenti jika tidak ada byte masuk selama 500 ms).
 
-5. **Bagaimana alur keputusan YOLO?** Kamera menghasilkan frame 640×480, model YOLOv8n mendeteksi objek, lalu kode memeriksa confidence setiap kotak. Jika confidence > 0,70, robot dihentikan; jika tidak, robot dimajukan. Secara fungsional, sistem ini merupakan **penghindar objek sederhana**: robot berhenti ketika melihat objek yang dikenal, bukan mendekati objek. Ini berbeda dari artikel referensi yang melatih model khusus 7 kelas (botol, kursi, manusia, pot, galon, tong sampah, ember) dengan 150 gambar per kelas dan mengevaluasi mAP. Praktik ini memakai model pretrained COCO, sehingga kelas yang dapat dideteksi jauh lebih banyak (80 kelas), tetapi tidak ada pengukuran presisi, recall, atau mAP untuk kondisi ruangan praktik.
-
-6. **Apa kelemahan logika keputusan YOLO?** Ada tiga hal utama. Pertama, perintah dikirim untuk **setiap** kotak; jika dalam satu frame ada beberapa objek, byte terakhir yang menang, sehingga keputusan bisa tidak stabil tergantung urutan pemrosesan. Kedua, jika tidak ada objek, tidak ada byte yang dikirim, sehingga robot tetap menjalankan perintah terakhir — kondisi berbahaya jika objek sebelumnya membuat robot berhenti lalu objek hilang. Ketiga, objek di mana pun dalam frame (termasuk jauh di pinggir) dapat memicu berhenti; tidak ada pembatasan area pandang (ROI), jarak, atau kelas tertentu. Perbaikan yang disarankan: pilih kotak dengan confidence tertinggi, filter kelas yang relevan, batasi ROI di tengah/bawah frame, gunakan luas bounding box sebagai perkiraan jarak, dan kirim perintah hanya saat status berubah (mis. `maju → berhenti`).
-
-7. **Seberapa cepat reaksi sistem?** Waktu reaksi total adalah jumlah waktu pengambilan frame, inferensi YOLOv8n, penulisan serial, pembacaan byte oleh ESP32, dan respons motor. Nilai FPS tidak diukur pada praktik ini karena kode tidak menghitungnya. Pada laptop tanpa GPU, inferensi YOLOv8n umumnya memakan puluhan hingga ratusan milidetik per frame, sehingga robot dapat bergerak beberapa sentimeter sebelum perintah berhenti diproses. Untuk aplikasi yang lebih kritis, FPS perlu diukur dan kecepatan robot diturunkan atau jarak aman ditambah.
-
-8. **Apa perbedaan mendasar kedua metode?** Kendali keyboard bersifat *teleoperasi*: keputusan sepenuhnya ada pada manusia, sehingga cocok untuk pengujian aktuator dan pengambilan data gerak. Kendali YOLO bersifat *otomatis*: keputusan diambil dari persepsi kamera, sehingga dipengaruhi kualitas cahaya, sudut pandang, dan performa model. Keduanya memakai jalur komunikasi dan firmware yang sama; perbedaannya hanya pada sumber perintah.
+5. **Bagaimana kecepatan reaksi sistem?** Pada kendali keyboard, waktu reaksi terutama ditentukan oleh kecepatan manusia menekan tombol dan latensi serial USB. Firmware langsung mengeksekusi perintah pada iterasi `loop()` berikutnya, sehingga tidak ada penundaan pemrosesan citra seperti pada kendali berbasis kamera. Namun, karena tidak ada umpan balik (ACK) dari robot ke laptop, operator tidak dapat memastikan perintah diterima selain dari pengamatan visual.
 
 ## 9. Kendala dan Solusi
 
 | Kendala | Penyebab | Solusi yang dilakukan/diusulkan |
 |---|---|---|
-| `ModuleNotFoundError: No module named 'keyboard'` | Library `keyboard` belum terpasang, padahal diimpor pada versi awal `robot_keyboard.py`. `robot_yolo.py` juga masih mengimpor `keyboard` meski tidak memakainya | Pasang dengan `pip install keyboard`, atau hapus baris `import keyboard` yang tidak terpakai |
+| `ModuleNotFoundError: No module named 'keyboard'` | Library `keyboard` belum terpasang, padahal diimpor pada versi awal `robot_keyboard.py` | Pasang dengan `pip install keyboard`, atau hapus baris `import keyboard` yang tidak terpakai |
 | `SerialException: could not open port 'COM3': PermissionError(13, 'Access is denied.')` | Port COM sedang dipakai Serial Monitor Arduino IDE atau program lain | Tutup Serial Monitor/program lain, cabut dan sambungkan ulang USB, lalu jalankan skrip kembali |
-| Port berbeda antara dua praktik (`COM3` dan `COM11`) | Penomoran COM bergantung pada port USB dan driver yang terpasang | Sesuaikan variabel `port` atau buat deteksi port otomatis |
+| Nomor port COM dapat berubah | Penomoran COM bergantung pada port USB dan driver yang terpasang | Sesuaikan variabel `port` atau buat deteksi port otomatis |
 | Robot terus berputar setelah perintah `2`/`3` | `delay(200)` tidak menghentikan motor; motor tetap diberi sinyal belok | Kirim `'0'` setelah durasi belok yang diinginkan, atau ubah firmware agar berhenti otomatis |
-| Robot tetap bergerak saat tidak ada objek | Kode tidak mengirim perintah saat `boxes` kosong | Tambahkan `else: ser.write(b'0')` atau *watchdog* di firmware |
-| Keputusan berubah-ubah saat banyak objek | Setiap kotak menulis byte secara bergantian | Pilih kotak dengan confidence tertinggi dan kirim satu perintah per frame |
-| Nilai confidence tidak terlihat | Kode hanya menggambar nama kelas, bukan confidence | Tampilkan `confidence` pada `cv2.putText` atau cetak ke terminal |
 | Firmware gagal dikompilasi pada Arduino-ESP32 core 3.x | `ledcSetup()`/`ledcAttachPin()` sudah dihapus pada core 3.x | Gunakan core 2.0.x (seperti pada praktik UTS) atau migrasikan ke API `ledcAttach()` |
-| `yolov8n.pt` belum tersedia | Model belum diunduh | Biarkan Ultralytics mengunduh otomatis saat pertama kali dijalankan, atau letakkan file model di folder skrip |
-| Kamera tidak terbuka | Indeks kamera salah atau izin kamera Windows dimatikan | Ganti `cv2.VideoCapture(0)` menjadi `1`, atau aktifkan izin kamera |
 
 ## 10. Kesimpulan
 
-Kedua metode kendali berhasil diimplementasikan pada Robot Bela Negara BNU 4.0 Generasi II. Pada praktik pertama, perintah keyboard `1`, `2`, `3`, `4`, dan `0` berhasil dikirim melalui serial 115200 baud dan dijalankan oleh firmware: robot maju, mundur, berputar kiri, berputar kanan, dan berhenti. Pada praktik kedua, YOLOv8n berhasil mendeteksi objek dari kamera dan memakai ambang confidence 0,70 untuk memutuskan berhenti atau maju.
+Kendali robot Bela Negara BNU 4.0 Generasi II dengan keyboard berhasil diimplementasikan. Perintah keyboard `1`, `2`, `3`, `4`, dan `0` berhasil dikirim melalui serial 115200 baud dan dijalankan oleh firmware: robot maju, mundur, berputar kiri, berputar kanan, dan berhenti. Setelah port COM yang benar dipilih dan Serial Monitor ditutup, seluruh perintah terkirim tanpa gagal.
 
-Sistem masih memiliki keterbatasan: perintah belok berlangsung terus sampai dihentikan, kecepatan kedua motor tidak dapat diatur terpisah, tidak ada watchdog saat komunikasi terputus, dan logika YOLO belum memilih objek yang paling relevan serta tidak mengirim perintah saat tidak ada deteksi. Nilai confidence juga belum ditampilkan sehingga evaluasi kuantitatif belum dilakukan. Perbaikan yang disarankan adalah menambahkan stop otomatis pada belok, dua channel PWM terpisah, watchdog serial, pemilihan kotak dengan confidence tertinggi, ROI/jarak minimum, serta pencatatan FPS dan confidence agar hasil pengujian dapat dianalisis secara kuantitatif.
+Sistem masih memiliki keterbatasan: perintah belok berlangsung terus sampai dihentikan, kecepatan kedua motor tidak dapat diatur terpisah, tidak ada watchdog saat komunikasi terputus, dan skrip tidak mengirim `'0'` saat keluar. Perbaikan yang disarankan adalah menambahkan stop otomatis pada belok, dua channel PWM terpisah, watchdog serial, serta pengiriman `'0'` di blok `finally`.
 
 ## 11. Lampiran
 
-- Kode kendali keyboard: [`Praktek Robot keyboard/robot_keyboard.py`](Praktek%20Robot%20keyboard/robot_keyboard.py)
-- Kode kendali YOLO: [`Praktek Robot YOLO/robot_yolo.py`](Praktek%20Robot%20YOLO/robot_yolo.py)
-- Firmware ESP32: [`Praktek Robot keyboard/Robot/Robot.ino`](Praktek%20Robot%20keyboard/Robot/Robot.ino)
+- Kode kendali keyboard: [`robot_keyboard.py`](robot_keyboard.py)
+- Firmware ESP32: [`Robot/Robot.ino`](Robot/Robot.ino)
 - Video praktik keyboard: https://drive.google.com/file/d/1SXeWQQZF_488UW5DPxNNbZmgiUhnsMPq/view?usp=sharing
-- Video praktik YOLO: https://drive.google.com/file/d/1wKdEM-h0YazkFMjDheav35tsQnilEIU-/view?usp=sharing
-- Artikel referensi: [Artikel+Azka+Avicenna+Rasjid.pdf](Artikel+Azka+Avicenna+Rasjid.pdf)
 - Repositori: https://github.com/DPutra17/Robotika/tree/main/Robotika/UAS

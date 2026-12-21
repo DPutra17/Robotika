@@ -9,8 +9,6 @@ Program ini mengembangkan praktik YOLO sebelumnya (deteksi objek lalu berhenti) 
 - **Log CSV + screenshot** untuk analisis laporan.
 - **Opsional**: kirim perintah `'0'`/`'1'` ke ESP32 ketika objek masuk zona bahaya.
 
-Rencana implementasi lengkap ada di [`RENCANA_IMPLEMENTASI.md`](RENCANA_IMPLEMENTASI.md).
-
 ## Fitur
 
 | Fitur | Keterangan |
