@@ -123,5 +123,5 @@ Motor iMCLab berhasil dikendalikan dari Python melalui serial, dan percobaan nai
 
 ## 10. Lampiran
 
-- Kode: [ISI: link GitHub]
+- Kode: https://github.com/DPutra17/Robotika/tree/main/Robotika/UTS/Modul2_Python/imclab_naik_turun
 - Data mentah: `data/eksperimen_naik_turun_20261025_220857.csv`
