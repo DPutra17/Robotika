@@ -29,7 +29,6 @@ UAS/
     ├── Laporan_YOLO_Tracking_SANTIKA.docx  # versi Word template SANTIKA 2024
     ├── template santika 2024.docx   # template
     ├── README.md
-    ├── RENCANA_IMPLEMENTASI.md
     ├── robot_yolo_tracking.py
     ├── labels_id.py
     ├── requirements.txt
