@@ -124,5 +124,5 @@ Kit iMCLab berhasil dikendalikan dari ESP32 melalui Serial Monitor, termasuk pen
 
 ## 10. Lampiran
 
-- Kode: [ISI: link ke file di GitHub]
+- Kode: https://github.com/DPutra17/Robotika/tree/main/Robotika/UTS/Modul1_Dasar_Motor/on_off_pwm_motor
 - Data mentah Serial Monitor: https://docs.google.com/spreadsheets/d/1j6fFbrsKgd5nz7lfzjtFwyn8h6M54IwheGO-RL0WSB8/edit?usp=sharing
