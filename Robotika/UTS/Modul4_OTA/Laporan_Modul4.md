@@ -135,5 +135,4 @@ Firmware iMCLab berhasil diperbarui dari versi 1.0.0 ke 1.1.0 melalui Blynk.Air 
 
 ## 9. Lampiran
 
-- Kode: [ISI: link GitHub] (tanpa `secrets.h`)
-- Berkas `.bin` (opsional): `ota_blynk_sederhana.ino.bin` (889 KB) [ISI: link jika diunggah]
+- Kode: https://github.com/DPutra17/Robotika/tree/main/Robotika/UTS/Modul4_OTA/ota_blynk_sederhana
