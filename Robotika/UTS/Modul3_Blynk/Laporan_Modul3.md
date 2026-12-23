@@ -127,4 +127,4 @@ iMCLab berhasil dihubungkan ke Blynk melalui WiFi 2,4 GHz, dan motor dapat diken
 
 ## 10. Lampiran
 
-- Kode: [ISI: link GitHub] (tanpa `secrets.h`)
+- Kode: https://github.com/DPutra17/Robotika/tree/main/Robotika/UTS/Modul3_Blynk/imclab_blynk
