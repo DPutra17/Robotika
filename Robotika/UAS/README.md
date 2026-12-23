@@ -39,18 +39,3 @@ UAS/
     └── snapshots/                   # output runtime (diabaikan git)
 ```
 
-## Catatan teknis
-
-- Firmware memakai API LEDC lama (`ledcSetup`/`ledcAttachPin`), sehingga perlu **Arduino-ESP32 core 2.x**. Pada core 3.x fungsi tersebut sudah dihapus.
-- Port serial pada praktik keyboard `COM3`; praktik YOLO lama memakai `COM11`; port yang terdeteksi saat eksperimen tracking adalah `COM3` (CP210x). Sesuaikan dengan port yang muncul di komputer.
-- Tutup Serial Monitor Arduino IDE sebelum menjalankan skrip Python, karena port COM tidak bisa dipakai dua program sekaligus.
-- `yolov8n.pt` adalah model pretrained COCO (80 kelas), bukan model latih khusus seperti pada artikel referensi.
-- Program YOLO lama tidak menampilkan confidence dan tidak menyimpan log; hal ini dicatat di laporan YOLO. Program tracking menambahkan track ID, CSV, snapshot, FPS, dan zona bahaya.
-- Untuk program tracking, gunakan Python 3.11/3.12 dan virtual environment; `requirements.txt` memakai `lapx` untuk modul `lap` yang dibutuhkan ByteTrack.
-- Tanpa `--drive`, program tracking hanya mengirim `'0'` (safety stop) dan roda tidak berputar. Tambahkan `--drive` agar robot maju saat zona aman.
-
-## Checklist sebelum dikumpulkan
-
-- [ ] Cek kembali nama/NIM, kelompok, tanggal, dan tautan video.
-- [ ] Ekspor laporan ke PDF/DOCX bila format pengumpulan meminta file dokumen.
-- [ ] Jangan `git add` file `.mp4` berukuran besar; video sudah diwakili link Google Drive.
